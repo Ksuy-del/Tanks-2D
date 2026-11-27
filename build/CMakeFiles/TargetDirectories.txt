@@ -1,0 +1,3 @@
+/home/ksenia/проекты по с++/Tank/Tanks/build/CMakeFiles/sfml-app.dir
+/home/ksenia/проекты по с++/Tank/Tanks/build/CMakeFiles/edit_cache.dir
+/home/ksenia/проекты по с++/Tank/Tanks/build/CMakeFiles/rebuild_cache.dir
