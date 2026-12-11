@@ -59,7 +59,7 @@ void Game::processEvents()
                 // Начать новый раунд
                 if (key == sf::Keyboard::Key::Enter)
                 {
-                    startRoundIntro();
+                    startRoundIntro(true);
                 }
 
                 // Вернуться в главное меню
@@ -125,7 +125,7 @@ void Game::processEvents()
                     // NEW GAME
                     else if (selectedButton == 1)
                     {
-                        startRoundIntro();
+                        startRoundIntro(true);
                     }
 
                     // SETTINGS
@@ -207,7 +207,7 @@ void Game::processEvents()
                                  newGameButton,
                                  currentMousePosition))
                     {
-                        startRoundIntro();
+                        startRoundIntro(true);
                     }
 
                     // SETTINGS

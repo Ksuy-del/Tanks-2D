@@ -1,4 +1,5 @@
 #include "Battlefield.h"
+#include "Config.h"
 #include "Game.h"
 #include <cmath>
 #include <algorithm>
@@ -219,6 +220,12 @@ void Game::updatePlayer(float deltaTime)
 
         if (roundTime < 0.f)
             roundTime = 0.f;
+    }
+
+    // Обновляем перекати-поле только во втором раунде
+    if (currentRound == 2)
+    {
+        updateTumbleweed(deltaTime);
     }
 
     // =====================================
@@ -468,16 +475,35 @@ void Game::updatePlayer(float deltaTime)
     }
 
     // 2. Проверяем, уничтожены ли все противники
+
+    const int targetEnemyCount =
+        (currentRound == 2)
+            ? ROUND_2_ENEMY_COUNT
+            : ROUND_1_ENEMY_COUNT;
+
     bool allEnemiesDefeated =
-        enemiesSpawned >= ROUND_1_ENEMY_COUNT &&
-        enemiesDestroyed >= ROUND_1_ENEMY_COUNT &&
+        enemiesSpawned >= targetEnemyCount &&
+        enemiesDestroyed >= targetEnemyCount &&
         enemyTanks.empty();
 
-    // 3. Все противники уничтожены — победа
+    // 3. Все противники уничтожены
     if (allEnemiesDefeated)
     {
         roundActive = false;
-        gameState = GameState::Winner;
+
+        // Если завершён первый раунд — переходим ко второму
+        if (currentRound == 1)
+        {
+            currentRound = 2;
+
+            startRoundIntro();
+        }
+        else
+        {
+            // Второй раунд завершён — победа в игре
+            gameState = GameState::Winner;
+        }
+
         return;
     }
 
@@ -528,6 +554,22 @@ void Game::updateRoundIntro(float deltaTime)
 // =====================================
 void Game::spawnEnemies()
 {
+    // Параметры противников для текущего раунда
+    const int targetEnemyCount =
+        (currentRound == 2)
+            ? ROUND_2_ENEMY_COUNT
+            : ROUND_1_ENEMY_COUNT;
+
+    const float enemySpeed =
+        (currentRound == 2)
+            ? ROUND_2_ENEMY_SPEED
+            : ROUND_1_ENEMY_SPEED;
+
+    const int enemyHealth =
+        (currentRound == 2) ? 2 : 1;
+
+    int remaining = targetEnemyCount - enemiesSpawned;
+
     std::uniform_int_distribution<int> groupSize(2, 3);
 
     int amount = 1;
@@ -537,22 +579,28 @@ void Game::spawnEnemies()
     {
         amount = groupSize(randomGenerator);
     }
+
     nextSpawnIsGroup = !nextSpawnIsGroup;
 
-    // Не создаём больше 10 противников за раунд
-    int remaining = ROUND_1_ENEMY_COUNT - enemiesSpawned;
-
+    // Не создаём больше противников, чем осталось
     amount = std::min(amount, remaining);
+
     for (int i = 0; i < amount; i++)
     {
         bool positionFound = false;
-        std::uniform_real_distribution<float> randomX(50.f, static_cast<float>(WIDTH) - 140.f);
-        std::uniform_real_distribution<float> randomY(270.f, static_cast<float>(HEIGHT) - 180.f);
+
+        std::uniform_real_distribution<float> randomX(
+            50.f, static_cast<float>(WIDTH) - 140.f);
+
+        std::uniform_real_distribution<float> randomY(
+            270.f, static_cast<float>(HEIGHT) - 180.f);
+
         for (int attempt = 0; attempt < 100; attempt++)
         {
             sf::Vector2f position(
                 randomX(randomGenerator),
                 randomY(randomGenerator));
+
             float dx = position.x - playerX;
             float dy = position.y - playerY;
 
@@ -569,8 +617,8 @@ void Game::spawnEnemies()
             EnemyTank enemy;
 
             enemy.position = position;
-            enemy.speed = ROUND_1_ENEMY_SPEED;
-            enemy.health = 1;
+            enemy.speed = enemySpeed;
+            enemy.health = enemyHealth;
 
             enemyTanks.push_back(enemy);
 
@@ -590,8 +638,24 @@ void Game::spawnEnemies()
 // =====================================
 void Game::updateEnemies(float deltaTime)
 {
+    // Параметры противников для текущего раунда
+    const int targetEnemyCount =
+        (currentRound == 2)
+            ? ROUND_2_ENEMY_COUNT
+            : ROUND_1_ENEMY_COUNT;
+
+    const float spawnMin =
+        (currentRound == 2)
+            ? ROUND_2_ENEMY_SPAWN_MIN
+            : ENEMY_SPAWN_MIN;
+
+    const float spawnMax =
+        (currentRound == 2)
+            ? ROUND_2_ENEMY_SPAWN_MAX
+            : ENEMY_SPAWN_MAX;
+
     // Таймер появления
-    if (enemiesSpawned < ROUND_1_ENEMY_COUNT && enemyTanks.size() < 8)
+    if (enemiesSpawned < targetEnemyCount && enemyTanks.size() < 8)
     {
         enemySpawnTimer += deltaTime;
 
@@ -599,8 +663,8 @@ void Game::updateEnemies(float deltaTime)
         {
             enemySpawnTimer = 0.f;
             std::uniform_real_distribution<float> spawnDelay(
-                ENEMY_SPAWN_MIN,
-                ENEMY_SPAWN_MAX);
+                spawnMin,
+                spawnMax);
 
             nextEnemySpawnTime = spawnDelay(randomGenerator);
             spawnEnemies();
@@ -722,5 +786,33 @@ void Game::updateEnemies(float deltaTime)
         }
 
         ++i;
+    }
+}
+
+// =====================================
+// ОБНОВЛЕНИЕ ПЕРЕКАТИ-ПОЛЯ
+// =====================================
+
+void Game::updateTumbleweed(float deltaTime)
+{
+    // Время анимации
+    tumbleweed.animationTime += deltaTime;
+
+    // Движение вправо
+    tumbleweed.position.x += tumbleweed.speed * deltaTime;
+
+    // Вращение
+    tumbleweed.rotation += tumbleweed.rotationSpeed * deltaTime;
+
+    // Небольшое покачивание по вертикали
+    tumbleweed.position.y =
+        HEIGHT * 0.55f +
+        std::sin(tumbleweed.animationTime * 1.5f) * 25.f;
+
+    // Когда куст покидает поле,
+    // возвращаем его за левую границу
+    if (tumbleweed.position.x > WIDTH + 45.f)
+    {
+        tumbleweed.position.x = -45.f;
     }
 }

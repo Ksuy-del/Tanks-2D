@@ -21,3 +21,8 @@ bool canMoveTank(
 );
 
 bool isInBush(sf::Vector2f position);
+
+// Пустынное поле — второй раунд
+void initializeDesertBattlefield();
+void drawDesertBattlefield(sf::RenderWindow& window);
+void drawDesertForeground(sf::RenderWindow& window);

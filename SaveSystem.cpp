@@ -9,7 +9,7 @@ namespace
 {
     const char *SAVE_FILE = "savegame.txt";
 
-    constexpr int SAVE_VERSION = 1;
+    constexpr int SAVE_VERSION = 2;
     constexpr std::size_t MAX_OBJECTS = 10000;
 }
 
@@ -42,6 +42,7 @@ bool SaveSystem::saveGame(const SaveData &data)
     file << data.playerScore << '\n';
 
     // Раунд
+    file << data.currentRound << '\n';
     file << data.roundTime << '\n';
 
     file << data.enemiesSpawned << '\n';
@@ -129,13 +130,15 @@ bool SaveSystem::loadGame(SaveData &data)
     }
 
     // Раунд
-    if (!(file >> loadedData.roundTime >> loadedData.enemiesSpawned >> loadedData.enemiesDestroyed >> loadedData.enemySpawnTimer >> loadedData.nextEnemySpawnTime >> loadedData.nextSpawnIsGroup))
+    if (!(file >> loadedData.currentRound >> loadedData.roundTime >> loadedData.enemiesSpawned >> loadedData.enemiesDestroyed >> loadedData.enemySpawnTimer >> loadedData.nextEnemySpawnTime >> loadedData.nextSpawnIsGroup))
     {
         return false;
     }
 
     // Проверка основных значений
-    if (loadedData.playerLives < 1 ||
+    if (loadedData.currentRound < 1 ||
+        loadedData.currentRound > 2 ||
+        loadedData.playerLives < 1 ||
         loadedData.playerLives > 5 ||
         loadedData.playerAmmo < 0 ||
         loadedData.playerAmmo > 20 ||

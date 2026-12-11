@@ -54,6 +54,8 @@ struct SaveData
     int playerScore = 0;
 
     // Раунд
+    int currentRound = 1;
+
     float roundTime = 180.f;
 
     int enemiesSpawned = 0;
@@ -78,8 +80,8 @@ struct SaveData
 class SaveSystem
 {
 public:
-    static bool saveGame(const SaveData& data);
-    static bool loadGame(SaveData& data);
+    static bool saveGame(const SaveData &data);
+    static bool loadGame(SaveData &data);
 
     static bool saveExists();
     static void deleteSave();

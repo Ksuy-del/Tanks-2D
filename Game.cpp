@@ -133,28 +133,57 @@ void Game::run()
     }
 }
 
-void Game::startRoundIntro()
+void Game::startRoundIntro(bool newGame)
 {
+    // Если начинается новая игра — возвращаемся к первому раунду
+    if (newGame)
+    {
+        currentRound = 1;
+        playerScore = 0;
+    }
+
+    // Скорость игрока зависит от текущего раунда
+    playerSpeed = (currentRound == 2)
+                      ? 190.f
+                      : 150.f;
+
     gameState = GameState::RoundIntro;
     introTimer = 0.f;
     countdownNumber = 3;
 
-    // Подготовка первого раунда
+    // Подготовка игрока
     playerLives = 3;
     playerAmmo = 20;
-    playerScore = 0;
-    roundTime = 180.f;
 
-    // Сброс вражеских танков
+    // Время зависит от текущего раунда
+    roundTime = (currentRound == 2)
+                    ? ROUND_2_TIME
+                    : ROUND_1_TIME;
+
+    // Сбрасываем перекати-поле при начале второго раунда
+    if (currentRound == 2)
+    {
+        tumbleweed.position = {-45.f, HEIGHT * 0.55f};
+        tumbleweed.rotation = 0.f;
+        tumbleweed.animationTime = 0.f;
+    }
+
+    // Сброс противников и снарядов
     enemyTanks.clear();
-
     enemyShots.clear();
+    playerShots.clear();
+
+    // Сброс таймеров появления
     playerHitCooldown = 0.f;
     enemySpawnTimer = 0.f;
     nextEnemySpawnTime = 1.f;
 
+    // Сброс счётчиков противников
     enemiesSpawned = 0;
     enemiesDestroyed = 0;
+
+    // Сброс чередования одиночного и группового появления
+    nextSpawnIsGroup = false;
 }
 
 // =====================================
@@ -178,6 +207,7 @@ void Game::saveCurrentGame()
     data.playerScore = playerScore;
 
     // Раунд
+    data.currentRound = currentRound;
     data.roundTime = roundTime;
 
     data.enemiesSpawned = enemiesSpawned;
@@ -288,7 +318,22 @@ bool Game::loadSavedGame()
     playerScore = data.playerScore;
 
     // Раунд
+    currentRound = data.currentRound;
+
+    // Восстанавливаем декоративное перекати-поле
+    if (currentRound == 2)
+    {
+        tumbleweed.position = {-45.f, HEIGHT * 0.55f};
+        tumbleweed.rotation = 0.f;
+        tumbleweed.animationTime = 0.f;
+    }
+
     roundTime = data.roundTime;
+
+    // Восстанавливаем скорость игрока
+    playerSpeed = (currentRound == 2)
+                      ? 190.f
+                      : 150.f;
 
     enemiesSpawned = data.enemiesSpawned;
     enemiesDestroyed = data.enemiesDestroyed;

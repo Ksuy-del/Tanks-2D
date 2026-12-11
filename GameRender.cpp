@@ -204,8 +204,14 @@ void Game::renderPlaying()
     window.setView(worldView);
 
     // Игровое поле: небо, горы, земля и камни
-    drawBattlefield(window);
-
+    if (currentRound == 2)
+    {
+        drawDesertBattlefield(window);
+    }
+    else
+    {
+        drawBattlefield(window);
+    }
     // Вражеские танки
     renderEnemies();
 
@@ -255,7 +261,20 @@ void Game::renderPlaying()
     renderDrops();
 
     // Кусты переднего плана
-    drawBushesForeground(window);
+    if (currentRound == 2)
+    {
+        drawDesertForeground(window);
+    }
+    else
+    {
+        drawBushesForeground(window);
+    }
+
+    // Перекати-поле второго раунда
+    if (currentRound == 2)
+    {
+        renderTumbleweed();
+    }
 
     // Возвращаем обычную камеру
     window.setView(window.getDefaultView());
@@ -274,14 +293,18 @@ void Game::renderTankBackground()
         window,
         tank1X,
         tank1Y,
-        tank1TurretAngle);
+        tank1TurretAngle,
+        0.f,
+        0.f);
 
     // Второй танк
     drawTank(
         window,
         tank2X,
         tank2Y,
-        tank2TurretAngle);
+        tank2TurretAngle,
+        0.f,
+        0.f);
 
     // Рисуем энергетические снаряды
     for (const EnergyBolt &bolt : projectiles)
@@ -367,8 +390,9 @@ void Game::renderRoundIntro()
     roundText.setFillColor(sf::Color(230, 220, 180));
     roundText.setPosition({WIDTH / 2.f - 210.f, 250.f});
 
-    // Надпись ROUND 1
-    readyText.setString("ROUND 1");
+    // Надпись ROUND
+    roundText.setString(
+        "ROUND " + std::to_string(currentRound));
     readyText.setCharacterSize(55);
     readyText.setFillColor(sf::Color::White);
     readyText.setPosition({WIDTH / 2.f - 150.f, 400.f});
@@ -409,7 +433,8 @@ void Game::renderEnemies()
             enemy.position.y,
             enemy.angle,
             enemy.angle + 90.f,
-            0.f);
+            0.f,
+            currentRound == 2);
     }
 }
 
@@ -649,4 +674,61 @@ void Game::renderWinner()
 
     centerText(countdownText, WIDTH / 2.f, 650.f);
     window.draw(countdownText);
+}
+
+// =====================================
+// ОТРИСОВКА ПЕРЕКАТИ-ПОЛЯ
+// =====================================
+
+void Game::renderTumbleweed()
+{
+    sf::Vector2f center = tumbleweed.position;
+
+    // Основные ветви
+    for (int i = 0; i < 5; i++)
+    {
+        sf::CircleShape branch(25.f, 16);
+
+        branch.setOrigin({25.f, 25.f});
+        branch.setPosition(center);
+
+        branch.setScale({0.35f, 1.f});
+
+        branch.setRotation(
+            sf::degrees(
+                tumbleweed.rotation + i * 36.f));
+
+        branch.setFillColor(sf::Color(145, 91, 43));
+
+        window.draw(branch);
+    }
+
+    // Дополнительные ветви
+    for (int i = 0; i < 4; i++)
+    {
+        sf::CircleShape branch(19.f, 12);
+
+        branch.setOrigin({19.f, 19.f});
+        branch.setPosition(center);
+
+        branch.setScale({0.3f, 1.f});
+
+        branch.setRotation(
+            sf::degrees(
+                -tumbleweed.rotation + i * 45.f));
+
+        branch.setFillColor(sf::Color(174, 111, 55));
+
+        window.draw(branch);
+    }
+
+    // Центральная часть куста
+    sf::CircleShape middle(9.f);
+
+    middle.setOrigin({9.f, 9.f});
+    middle.setPosition(center);
+
+    middle.setFillColor(sf::Color(112, 67, 34));
+
+    window.draw(middle);
 }

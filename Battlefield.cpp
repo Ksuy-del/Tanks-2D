@@ -275,3 +275,86 @@ bool isInBush(sf::Vector2f position)
 
     return false;
 }
+
+void drawDesertBattlefield(sf::RenderWindow& window)
+{
+    // Основной песок
+    sf::RectangleShape sand({1920.f, 1080.f});
+    sand.setFillColor(sf::Color(194, 151, 87));
+    window.draw(sand);
+
+    // Дальние песчаные дюны
+    for (int i = 0; i < 5; ++i)
+    {
+        sf::CircleShape dune(260.f);
+        dune.setScale({2.0f, 0.45f});
+        dune.setPosition({
+            static_cast<float>(i * 480 - 200),
+            static_cast<float>(i % 2 == 0 ? 80 : 230)
+        });
+        dune.setFillColor(sf::Color(211, 169, 102));
+        window.draw(dune);
+    }
+
+    // Песчаные пятна
+    for (int i = 0; i < 35; ++i)
+    {
+        sf::CircleShape spot(18.f + static_cast<float>(i % 5) * 5.f);
+        spot.setScale({1.8f, 0.45f});
+        spot.setPosition({
+            static_cast<float>((i * 173) % 1850),
+            static_cast<float>((i * 97) % 1000)
+        });
+        spot.setFillColor(sf::Color(177, 132, 72, 100));
+        window.draw(spot);
+    }
+
+    // Камни
+    for (int i = 0; i < 18; ++i)
+    {
+        sf::CircleShape rock(12.f + static_cast<float>(i % 4) * 4.f);
+        rock.setPosition({
+            static_cast<float>((i * 251) % 1850),
+            static_cast<float>((i * 137) % 1000)
+        });
+        rock.setFillColor(sf::Color(105, 83, 61));
+        window.draw(rock);
+    }
+}
+
+void initializeDesertBattlefield()
+{
+    // Пока отдельная инициализация не требуется:
+    // декорации пустыни создаются при отрисовке.
+}
+
+void drawDesertForeground(sf::RenderWindow& window)
+{
+    // Кактусы
+    for (int i = 0; i < 9; ++i)
+    {
+        float x = static_cast<float>((i * 211 + 120) % 1800);
+        float y = static_cast<float>((i * 137 + 400) % 900);
+
+        // Основной ствол
+        sf::RectangleShape cactus({14.f, 48.f});
+        cactus.setOrigin({7.f, 48.f});
+        cactus.setPosition({x, y});
+        cactus.setFillColor(sf::Color(48, 105, 55));
+        window.draw(cactus);
+
+        // Левая ветка
+        sf::RectangleShape leftBranch({10.f, 22.f});
+        leftBranch.setOrigin({5.f, 22.f});
+        leftBranch.setPosition({x - 10.f, y - 15.f});
+        leftBranch.setFillColor(sf::Color(48, 105, 55));
+        window.draw(leftBranch);
+
+        // Правая ветка
+        sf::RectangleShape rightBranch({10.f, 22.f});
+        rightBranch.setOrigin({5.f, 22.f});
+        rightBranch.setPosition({x + 12.f, y - 25.f});
+        rightBranch.setFillColor(sf::Color(48, 105, 55));
+        window.draw(rightBranch);
+    }
+}

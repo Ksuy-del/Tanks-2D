@@ -265,6 +265,7 @@ CMakeFiles/sfml-app.dir/GameUpdate.cpp.o: \
  /usr/include/SFML/System/InputStream.hpp \
  /usr/include/SFML/System/MemoryInputStream.hpp \
  /usr/include/SFML/System/Sleep.hpp \
+ /home/ksenia/проекты\ по\ с++/Tank/Tanks/Config.h \
  /home/ksenia/проекты\ по\ с++/Tank/Tanks/Game.h \
  /usr/include/SFML/Audio.hpp /usr/include/SFML/Audio/InputSoundFile.hpp \
  /usr/include/SFML/Audio/Export.hpp \
@@ -314,7 +315,6 @@ CMakeFiles/sfml-app.dir/GameUpdate.cpp.o: \
  /usr/include/c++/15/bits/random.tcc /usr/include/c++/15/numeric \
  /usr/include/c++/15/bits/stl_numeric.h \
  /usr/include/c++/15/pstl/glue_numeric_defs.h \
- /home/ksenia/проекты\ по\ с++/Tank/Tanks/Config.h \
  /home/ksenia/проекты\ по\ с++/Tank/Tanks/SaveSystem.h \
  /usr/include/c++/15/algorithm /usr/include/c++/15/bits/stl_algo.h \
  /usr/include/c++/15/bits/algorithmfwd.h \

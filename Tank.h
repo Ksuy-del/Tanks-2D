@@ -2,13 +2,22 @@
 
 #include <SFML/Graphics.hpp>
 
-void drawTank(sf::RenderWindow& window, 
-    float x, 
+// ======================================
+// ТАНК ИГРОКА
+// ======================================
+
+void drawTank(
+    sf::RenderWindow& window,
+    float x,
     float y,
     float turretAngle,
-    float bodyAngle = 0.f,
-    float trackOffset = 0.f
+    float bodyAngle,
+    float trackOffset
 );
+
+// ======================================
+// ВРАЖЕСКИЙ ТАНК
+// ======================================
 
 void drawEnemyTank(
     sf::RenderWindow& window,
@@ -16,5 +25,6 @@ void drawEnemyTank(
     float y,
     float turretAngle,
     float bodyAngle,
-    float trackOffset
+    float trackOffset,
+    bool desertRound
 );

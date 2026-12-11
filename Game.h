@@ -69,6 +69,18 @@ struct EnemyTank
     int health = 1;
 };
 
+// Перекати-поле
+struct Tumbleweed
+{
+    sf::Vector2f position{-45.f, HEIGHT * 0.55f};
+
+    float speed = 65.f;
+    float rotation = 0.f;
+    float rotationSpeed = 140.f;
+
+    float animationTime = 0.f;
+};
+
 // Дроп боеприпасов и жизней
 enum class DropType
 {
@@ -133,6 +145,9 @@ private:
     // Состояние игры
     GameState gameState = GameState::TitleScreen;
     int selectedButton = 0;
+
+    // Текущий раунд
+    int currentRound = 1;
 
     // Состояние анимации танков
     TankScene tankScene = TankScene::MovingRandom;
@@ -244,6 +259,9 @@ private:
     float enemyFireInterval = 2.5f;
     float playerHitCooldown = 0.f;
 
+    // Декоративное перекати-поле второго раунда
+    Tumbleweed tumbleweed;
+
     // Система сохрания
     void saveCurrentGame();
     bool loadSavedGame();
@@ -253,6 +271,10 @@ private:
     void update(float deltaTime);
     void render();
 
+    // Перекати-поле
+    void updateTumbleweed(float deltaTime);
+    void renderTumbleweed();
+    
     // Инициализация текстов
     void initializeTexts();
 
@@ -267,7 +289,7 @@ private:
 
     void renderHUD();
 
-    void startRoundIntro();
+    void startRoundIntro(bool newGame = false);
     void updateRoundIntro(float deltaTime);
     void renderRoundIntro();
 
