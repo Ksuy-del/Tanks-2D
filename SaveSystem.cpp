@@ -8,6 +8,7 @@
 namespace
 {
     const char *SAVE_FILE = "savegame.txt";
+    const char* PROGRESS_FILE = "progress.txt";
 
     constexpr int SAVE_VERSION = 2;
     constexpr std::size_t MAX_OBJECTS = 10000;
@@ -137,7 +138,7 @@ bool SaveSystem::loadGame(SaveData &data)
 
     // Проверка основных значений
     if (loadedData.currentRound < 1 ||
-        loadedData.currentRound > 2 ||
+        loadedData.currentRound > 5 ||
         loadedData.playerLives < 1 ||
         loadedData.playerLives > 5 ||
         loadedData.playerAmmo < 0 ||
@@ -243,4 +244,56 @@ bool SaveSystem::saveExists()
 void SaveSystem::deleteSave()
 {
     std::remove(SAVE_FILE);
+}
+
+// =====================================
+// СОХРАНЕНИЕ ОТКРЫТЫХ РАУНДОВ
+// =====================================
+
+bool SaveSystem::saveProgress(int maxUnlockedRound)
+{
+    if (maxUnlockedRound < 1 || maxUnlockedRound > 5)
+        return false;
+
+    std::ofstream file(PROGRESS_FILE);
+
+    if (!file.is_open())
+        return false;
+
+    file << maxUnlockedRound << '\n';
+
+    return file.good();
+}
+
+// =====================================
+// ЗАГРУЗКА ОТКРЫТЫХ РАУНДОВ
+// =====================================
+
+bool SaveSystem::loadProgress(int& maxUnlockedRound)
+{
+    std::ifstream file(PROGRESS_FILE);
+
+    if (!file.is_open())
+        return false;
+
+    int loadedRound = 1;
+
+    if (!(file >> loadedRound))
+        return false;
+
+    if (loadedRound < 1 || loadedRound > 5)
+        return false;
+
+    maxUnlockedRound = loadedRound;
+
+    return true;
+}
+
+// =====================================
+// СБРОС ПРОГРЕССА
+// =====================================
+
+void SaveSystem::resetProgress()
+{
+    saveProgress(1);
 }

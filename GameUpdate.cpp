@@ -1,6 +1,8 @@
 #include "Battlefield.h"
 #include "Config.h"
 #include "Game.h"
+#include "SaveSystem.h"
+
 #include <cmath>
 #include <algorithm>
 #include <random>
@@ -477,9 +479,7 @@ void Game::updatePlayer(float deltaTime)
     // 2. Проверяем, уничтожены ли все противники
 
     const int targetEnemyCount =
-        (currentRound == 2)
-            ? ROUND_2_ENEMY_COUNT
-            : ROUND_1_ENEMY_COUNT;
+        ROUND_ENEMY_COUNTS[currentRound - 1];
 
     bool allEnemiesDefeated =
         enemiesSpawned >= targetEnemyCount &&
@@ -491,16 +491,25 @@ void Game::updatePlayer(float deltaTime)
     {
         roundActive = false;
 
-        // Если завершён первый раунд — переходим ко второму
-        if (currentRound == 1)
+        // Если завершён не последний раунд,
+        // открываем следующий
+        if (currentRound < TOTAL_ROUNDS)
         {
-            currentRound = 2;
+            maxUnlockedRound = std::max(
+                maxUnlockedRound,
+                currentRound + 1);
+
+            // Сохраняем открытые раунды
+            SaveSystem::saveProgress(maxUnlockedRound);
+
+            // Переходим к следующему раунду
+            currentRound++;
 
             startRoundIntro();
         }
         else
         {
-            // Второй раунд завершён — победа в игре
+            // Пройдены все пять раундов
             gameState = GameState::Winner;
         }
 
@@ -555,18 +564,16 @@ void Game::updateRoundIntro(float deltaTime)
 void Game::spawnEnemies()
 {
     // Параметры противников для текущего раунда
+    const int roundIndex = currentRound - 1;
+
     const int targetEnemyCount =
-        (currentRound == 2)
-            ? ROUND_2_ENEMY_COUNT
-            : ROUND_1_ENEMY_COUNT;
+        ROUND_ENEMY_COUNTS[roundIndex];
 
     const float enemySpeed =
-        (currentRound == 2)
-            ? ROUND_2_ENEMY_SPEED
-            : ROUND_1_ENEMY_SPEED;
+        ROUND_ENEMY_SPEEDS[roundIndex];
 
     const int enemyHealth =
-        (currentRound == 2) ? 2 : 1;
+        ROUND_ENEMY_HEALTH[roundIndex];
 
     int remaining = targetEnemyCount - enemiesSpawned;
 
@@ -639,20 +646,16 @@ void Game::spawnEnemies()
 void Game::updateEnemies(float deltaTime)
 {
     // Параметры противников для текущего раунда
+    const int roundIndex = currentRound - 1;
+
     const int targetEnemyCount =
-        (currentRound == 2)
-            ? ROUND_2_ENEMY_COUNT
-            : ROUND_1_ENEMY_COUNT;
+        ROUND_ENEMY_COUNTS[roundIndex];
 
     const float spawnMin =
-        (currentRound == 2)
-            ? ROUND_2_ENEMY_SPAWN_MIN
-            : ENEMY_SPAWN_MIN;
+        ROUND_SPAWN_MIN[roundIndex];
 
     const float spawnMax =
-        (currentRound == 2)
-            ? ROUND_2_ENEMY_SPAWN_MAX
-            : ENEMY_SPAWN_MAX;
+        ROUND_SPAWN_MAX[roundIndex];
 
     // Таймер появления
     if (enemiesSpawned < targetEnemyCount && enemyTanks.size() < 8)

@@ -20,6 +20,7 @@ enum class GameState
     TitleScreen,
     MainMenu,
     Settings,
+    RoundSelect,
     RoundIntro,
     Playing,
     GameOver,
@@ -118,12 +119,22 @@ private:
     sf::Text newGameButton;
     sf::Text settingsButton;
     sf::Text exitButton;
+    sf::Text roundSelectButton;
 
     // Тексты настроек
     sf::Text settingsTitle;
     sf::Text volumeText;
     sf::Text volumeHelp;
     sf::Text backButton;
+
+    // Тексты выбора раундов
+    sf::Text roundSelectTitle;
+    sf::Text round1Button;
+    sf::Text round2Button;
+    sf::Text round3Button;
+    sf::Text round4Button;
+    sf::Text round5Button;
+    sf::Text roundSelectBackButton;
 
     // Тексты игрового экрана
     sf::Text playingTitle;
@@ -148,6 +159,8 @@ private:
 
     // Текущий раунд
     int currentRound = 1;
+    int maxUnlockedRound = 1;
+    int selectedRound = 1;
 
     // Состояние анимации танков
     TankScene tankScene = TankScene::MovingRandom;
@@ -274,7 +287,7 @@ private:
     // Перекати-поле
     void updateTumbleweed(float deltaTime);
     void renderTumbleweed();
-    
+
     // Инициализация текстов
     void initializeTexts();
 
@@ -283,6 +296,7 @@ private:
     void renderMenu();
     void renderSettings();
     void renderPlaying();
+    void renderRoundSelect();
 
     void renderTankBackground();
     void updatePlayer(float deltaTime);

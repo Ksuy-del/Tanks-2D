@@ -1,5 +1,6 @@
 #include "Game.h"
 #include "Menu.h"
+#include "SaveSystem.h"
 
 #include <algorithm>
 #include <iostream>
@@ -50,19 +51,38 @@ void Game::processEvents()
             }
 
             // =====================================
-            // GAME OVER И WINNER
+            // GAME OVER
             // =====================================
 
-            if (gameState == GameState::GameOver ||
-                gameState == GameState::Winner)
+            if (gameState == GameState::GameOver)
             {
-                // Начать новый раунд
                 if (key == sf::Keyboard::Key::Enter)
                 {
-                    startRoundIntro(true);
+                    // Повторяем раунд, на котором проиграли
+                    startRoundIntro(false);
+                }
+                else if (key == sf::Keyboard::Key::Escape)
+                {
+                    gameState = GameState::MainMenu;
                 }
 
-                // Вернуться в главное меню
+                continue;
+            }
+
+            // =====================================
+            // WINNER
+            // =====================================
+
+            if (gameState == GameState::Winner)
+            {
+                if (key == sf::Keyboard::Key::Enter)
+                {
+                    // После завершения игры начинаем заново
+                    maxUnlockedRound = 1;
+                    SaveSystem::resetProgress();
+
+                    startRoundIntro(true);
+                }
                 else if (key == sf::Keyboard::Key::Escape)
                 {
                     gameState = GameState::MainMenu;
@@ -102,13 +122,13 @@ void Game::processEvents()
                     selectedButton--;
 
                     if (selectedButton < 0)
-                        selectedButton = 3;
+                        selectedButton = 4;
                 }
                 else if (key == sf::Keyboard::Key::Down)
                 {
                     selectedButton++;
 
-                    if (selectedButton > 3)
+                    if (selectedButton > 4)
                         selectedButton = 0;
                 }
                 else if (key == sf::Keyboard::Key::Enter)
@@ -125,6 +145,13 @@ void Game::processEvents()
                     // NEW GAME
                     else if (selectedButton == 1)
                     {
+                        // Сбрасываем открытые раунды
+                        maxUnlockedRound = 1;
+
+                        SaveSystem::resetProgress();
+                        SaveSystem::deleteSave();
+
+                        // Начинаем новую игру
                         startRoundIntro(true);
                     }
 
@@ -207,6 +234,13 @@ void Game::processEvents()
                                  newGameButton,
                                  currentMousePosition))
                     {
+                        // Сбрасываем открытые раунды
+                        maxUnlockedRound = 1;
+
+                        SaveSystem::resetProgress();
+                        SaveSystem::deleteSave();
+
+                        // Начинаем новую игру
                         startRoundIntro(true);
                     }
 

@@ -85,4 +85,9 @@ public:
 
     static bool saveExists();
     static void deleteSave();
+
+    // Работа с прогрессом открытых раундов
+    static bool saveProgress(int maxUnlockedRound);
+    static bool loadProgress(int &maxUnlockedRound);
+    static void resetProgress();
 };

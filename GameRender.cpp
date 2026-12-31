@@ -34,6 +34,10 @@ void Game::render()
         renderSettings();
         break;
 
+    case GameState::RoundSelect:
+        renderRoundSelect();
+        break;
+
     case GameState::RoundIntro:
         renderRoundIntro();
         break;
@@ -112,23 +116,22 @@ void Game::renderMenu()
     centerText(title, WIDTH / 2.f, 150.f);
     window.draw(title);
 
-    // Четыре пункта меню
+    // Пять пунктов меню
     sf::Text *buttons[] = {
         &continueButton,
         &newGameButton,
+        &roundSelectButton,
         &settingsButton,
         &exitButton};
 
-    for (int i = 0; i < 4; i++)
+    for (int i = 0; i < 5; i++)
     {
-        // Позиция пункта
-        float buttonY = 350.f + i * 90.f;
+        float buttonY = 310.f + i * 85.f;
 
         centerText(*buttons[i], WIDTH / 2.f, buttonY);
 
         if (i == selectedButton)
         {
-            // Выбранный пункт
             draw3DText(
                 window,
                 *buttons[i],
@@ -139,7 +142,6 @@ void Game::renderMenu()
         }
         else
         {
-            // Остальные пункты
             draw3DText(
                 window,
                 *buttons[i],

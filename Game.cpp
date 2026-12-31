@@ -1,27 +1,40 @@
 #include "Game.h"
 #include "Battlefield.h"
+#include "SaveSystem.h"
+#include "Menu.h"
 
 #include <iostream>
-
-#include "Menu.h"
 
 Game::Game()
     : title(font, "TANKS 2D", 110),
       subtitle(font, "BATTLEFIELD", 36),
       prompt(font, "PRESS ANY KEY TO CONTINUE", 36),
+
       continueButton(font, "CONTINUE", 48),
       newGameButton(font, "NEW GAME", 48),
       settingsButton(font, "SETTINGS", 48),
       exitButton(font, "EXIT", 48),
+
       settingsTitle(font, "SETTINGS", 76),
       volumeText(font, "MUSIC VOLUME: 40", 38),
       volumeHelp(font, "LEFT / RIGHT - CHANGE VOLUME", 28),
       backButton(font, "BACK", 42),
+
+      roundSelectTitle(font, "SELECT ROUND", 76),
+      round1Button(font, "ROUND 1", 48),
+      round2Button(font, "ROUND 2", 48),
+      round3Button(font, "ROUND 3", 48),
+      round4Button(font, "ROUND 4", 48),
+      round5Button(font, "ROUND 5", 48),
+      roundSelectBackButton(font, "BACK", 42),
+
       playingTitle(font, "GAME STARTED", 64),
       playingHint(font, "Press ESC to return to menu", 30),
+
       roundText(font, "TANKS 2D", 75),
       readyText(font, "ROUND 1", 55),
       countdownText(font, "3", 100),
+
       livesText(font, "LIVES: 3", 28),
       ammoText(font, "AMMO: 20", 28),
       scoreText(font, "SCORE: 0", 28),
@@ -70,6 +83,19 @@ Game::Game()
     }
 
     initializeTexts();
+
+    // =====================================
+    // ЗАГРУЗКА ПРОГРЕССА ОТКРЫТЫХ РАУНДОВ
+    // =====================================
+
+    if (!SaveSystem::loadProgress(maxUnlockedRound))
+    {
+        // Если файла прогресса нет или он повреждён,
+        // оставляем открытым только первый раунд.
+        maxUnlockedRound = 1;
+
+        SaveSystem::saveProgress(maxUnlockedRound);
+    }
 }
 
 void Game::initializeTexts()
@@ -93,10 +119,21 @@ void Game::initializeTexts()
     playingTitle.setFillColor(sf::Color(220, 235, 140));
     playingHint.setFillColor(sf::Color::White);
 
+    roundSelectButton.setFillColor(sf::Color::White);
     continueButton.setFillColor(sf::Color::White);
     newGameButton.setFillColor(sf::Color::White);
     settingsButton.setFillColor(sf::Color::White);
     exitButton.setFillColor(sf::Color::White);
+
+    roundSelectTitle.setFillColor(sf::Color(220, 235, 140));
+
+    round1Button.setFillColor(sf::Color::White);
+    round2Button.setFillColor(sf::Color::White);
+    round3Button.setFillColor(sf::Color::White);
+    round4Button.setFillColor(sf::Color::White);
+    round5Button.setFillColor(sf::Color::White);
+
+    roundSelectBackButton.setFillColor(sf::Color::White);
 }
 
 void Game::run()
@@ -135,6 +172,13 @@ void Game::run()
 
 void Game::startRoundIntro(bool newGame)
 {
+
+    // Проверяем допустимый номер раунда
+    if (currentRound < 1 || currentRound > TOTAL_ROUNDS)
+    {
+        currentRound = 1;
+    }
+
     // Если начинается новая игра — возвращаемся к первому раунду
     if (newGame)
     {
@@ -143,9 +187,7 @@ void Game::startRoundIntro(bool newGame)
     }
 
     // Скорость игрока зависит от текущего раунда
-    playerSpeed = (currentRound == 2)
-                      ? 190.f
-                      : 150.f;
+    playerSpeed = (currentRound == 2) ? 190.f : 150.f;
 
     gameState = GameState::RoundIntro;
     introTimer = 0.f;
@@ -156,9 +198,7 @@ void Game::startRoundIntro(bool newGame)
     playerAmmo = 20;
 
     // Время зависит от текущего раунда
-    roundTime = (currentRound == 2)
-                    ? ROUND_2_TIME
-                    : ROUND_1_TIME;
+    roundTime = ROUND_TIMES[currentRound - 1];
 
     // Сбрасываем перекати-поле при начале второго раунда
     if (currentRound == 2)
@@ -319,6 +359,13 @@ bool Game::loadSavedGame()
 
     // Раунд
     currentRound = data.currentRound;
+
+    // Проверяем и восстанавливаем прогресс открытых раундов
+    if (currentRound > maxUnlockedRound)
+    {
+        maxUnlockedRound = currentRound;
+        SaveSystem::saveProgress(maxUnlockedRound);
+    }
 
     // Восстанавливаем декоративное перекати-поле
     if (currentRound == 2)
